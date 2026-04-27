@@ -1,0 +1,10 @@
+# 期刊引用规范示例
+journal: "Kant-Studien"
+citation_style: "chicago-author-date"
+patterns:
+  - name: "中文书名号→斜体"
+    from: "《(.+?)》"
+    to: "*\\1*"
+  - name: "中文引号→英文引号"
+    from: "["\u201c](.+?)["\u201d]"
+    to: '"\\1"'

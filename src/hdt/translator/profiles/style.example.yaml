@@ -1,0 +1,6 @@
+# 文风配置示例
+target_style: "Beiser-Zammito"
+description: "学术英语，长句结构，从句嵌套，避免口语化"
+register: "formal-academic"
+source_lang: "zh"
+target_lang: "en"

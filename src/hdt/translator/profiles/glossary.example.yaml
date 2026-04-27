@@ -1,0 +1,15 @@
+# 术语表示例：源语言 → 目标语言映射
+terms:
+  先验: "transcendental"
+  物自体: "thing-in-itself"
+  纯粹理性批判: "*Critique of Pure Reason*"
+  感性:
+    default: "sensibility"
+    context:
+      aesthetics: "aesthetic"
+  知性: "understanding"
+  理性: "reason"
+  判断力: "judgment"
+  范畴: "category"
+  图式: "schema"
+  统觉: "apperception"

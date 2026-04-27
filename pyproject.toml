@@ -1,0 +1,66 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "humanities-doc-toolkit"
+version = "0.3.0"
+description = "Humanities Doc Toolkit: AIH-Infra foundational CLI toolkit for humanities research workflows"
+readme = "README.md"
+requires-python = ">=3.10"
+license = {text = "MPL-2.0"}
+authors = [{name = "Baireinhold"}]
+dependencies = [
+  "pyyaml",
+  "colorama",
+  "tqdm",
+  "requests",
+
+  # PDF/Text extraction
+  "PyMuPDF",
+  "PyPDF2",
+  "pdfplumber",
+
+  # Office/Text encoding
+  "python-docx",
+  "chardet",
+
+  # System stats (Renamer uses it)
+  "psutil",
+
+  # Requests retry backend
+  "urllib3",
+
+  # Template rendering (Translator)
+  "jinja2"
+]
+
+[project.urls]
+Homepage = "https://github.com/AIH-Infra/humanities-doc-toolkit"
+Repository = "https://github.com/AIH-Infra/humanities-doc-toolkit"
+Issues = "https://github.com/AIH-Infra/humanities-doc-toolkit/issues"
+
+[project.optional-dependencies]
+test = ["pytest"]
+dev = ["pytest", "build"]
+
+[project.scripts]
+hdt = "hdt.cli:main"
+hdt-renamer = "hdt.renamer.cli:main"
+hdt-classifier = "hdt.classifier.cli:main"
+hdt-sorter = "hdt.sorter.cli:main"
+hdt-classifier-apply = "hdt.classifier.cli:apply_main"
+hdt-scholarmd = "hdt.scholarmd.cli:main"
+hdt-translator = "hdt.translator.cli:main"
+hdt-evaluator = "hdt.evaluator.cli:main"
+
+[tool.setuptools]
+package-dir = {"" = "src"}
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+"hdt.resources.configs" = ["*.example.yaml"]
+"hdt.translator.profiles" = ["*.example.yaml"]
+"hdt.evaluator.ocr.equiv_tables" = ["*.json"]

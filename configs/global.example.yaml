@@ -1,0 +1,115 @@
+ai_services:
+  active_service: "deepseek"
+  api_request_timeout: 30
+
+  # 统一的服务命名：openai/claude/gemini/deepseek/kimi/glm
+  services:
+    deepseek:
+      enabled: true
+      base_url: "https://api.deepseek.com/v1/chat/completions"
+      model: "deepseek-chat"
+      max_tokens: 2000
+      temperature: 0.1
+      api_keys:
+        # 主力API (4个)
+        - key: "YOUR_API_KEY_HERE"
+          name: "deepseek_key_1"
+          enabled: true
+          status: "active"           # 新增状态字段
+          priority: 1                # 优先级：1=主力，2=备用
+          daily_limit: 100000
+          current_usage: 0
+          error_count: 0             # 新增错误计数
+        - key: "YOUR_API_KEY_HERE"
+          name: "deepseek_key_2"
+          enabled: true
+          status: "active"           
+          priority: 1                
+          daily_limit: 100000
+          current_usage: 0
+          error_count: 0       
+        - key: "YOUR_API_KEY_HERE"
+          name: "deepseek_key_3"
+          enabled: true
+          status: "active"           
+          priority: 1                
+          daily_limit: 100000
+          current_usage: 0
+          error_count: 0      
+        - key: "YOUR_API_KEY_HERE"
+          name: "deepseek_key_4"
+          enabled: true
+          status: "active"           
+          priority: 1                
+          daily_limit: 100000
+          current_usage: 0
+          error_count: 0              
+
+
+    openai:
+      enabled: true
+      base_url: "https://api.openai.com/v1/chat/completions"
+      model: "gpt-4o-mini"
+      max_tokens: 2000
+      temperature: 0.1
+      api_keys:
+        - name: "openai_1"
+          key: "YOUR_API_KEY_HERE"
+          enabled: true
+
+    claude:
+      name: "claude"
+      enabled: true
+      # 中转地址（原生 Anthropic Messages 格式）
+      base_url: "https://code.newcli.com/claude/aws/v1/messages"
+      # 可选: claude-sonnet-4-6 / claude-sonnet-4-6-thinking
+      #       claude-opus-4-6-thinking / claude-opus-4-5 / claude-opus-4-5-thinking
+      model: "claude-sonnet-4-6"
+      max_tokens: 2000
+      temperature: 0.1
+      api_keys:
+        - name: "claude_proxy_1"
+          key: "YOUR_API_KEY_HERE"
+          enabled: true
+          status: "active"
+          priority: 1
+
+    gemini:
+      name: "gemini"
+      enabled: true
+      # 中转地址（原生 Gemini generateContent 格式）
+      # 切换模型需同步改 base_url 中的模型名
+      # 可选: gemini-3-pro / gemini-3-flash / gemini-2.5-flash / gemini-2.5-pro
+      base_url: "https://code.newcli.com/gemini/v1beta/models/gemini-2.5-flash:generateContent"
+      model: "gemini-2.5-flash"
+      max_tokens: 2000
+      temperature: 0.1
+      api_keys:
+        - name: "gemini_proxy_1"
+          key: "YOUR_API_KEY_HERE"
+          enabled: true
+          status: "active"
+          priority: 1
+
+    kimi:
+      enabled: false
+      base_url: "https://api.moonshot.cn/v1/chat/completions"
+      model: "moonshot-v1-8k"
+      max_tokens: 2000
+      temperature: 0.1
+      api_keys:
+        - name: "kimi_1"
+          key: "YOUR_API_KEY_HERE"
+          enabled: true
+
+    glm:
+      enabled: false
+      # 这里填“兼容 OpenAI chat/completions 的 GLM 网关/中转地址”
+      base_url: "https://your-glm-openai-compatible-endpoint/v1/chat/completions"
+      model: "glm-4"
+      max_tokens: 2000
+      temperature: 0.1
+      api_keys:
+        - name: "glm_1"
+          key: "YOUR_API_KEY_HERE"
+          enabled: true

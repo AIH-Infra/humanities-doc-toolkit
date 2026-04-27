@@ -1,0 +1,64 @@
+# OS / Editor
+.DS_Store
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Python build / cache
+__pycache__/
+*.py[cod]
+*$py.class
+build/
+dist/
+*.egg-info/
+.eggs/
+pip-wheel-metadata/
+.mypy_cache/
+.ruff_cache/
+
+# Virtualenv
+.venv/
+venv/
+ENV/
+env/
+
+# Test / coverage
+.pytest_cache/
+.coverage
+htmlcov/
+.tox/
+
+# Logs / outputs
+*.log
+logs/
+output/
+classified/
+eval_reports/
+backup/
+backups/
+temp/
+tmp/
+tests/**/reports*/
+
+# Local configs with secrets
+global.yaml
+renamer.yaml
+classifier.yaml
+sorter.yaml
+evaluator.yaml
+translator.yaml
+configs/*.yaml
+!configs/*.example.yaml
+
+# Translator state
+.translator-state.yaml
+**/.translator-state.yaml
+
+# Conflict / temporary files
+*sync-conflict*
+*.bak
+*.tmp

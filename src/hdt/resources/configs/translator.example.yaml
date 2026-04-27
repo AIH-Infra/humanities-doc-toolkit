@@ -1,0 +1,11 @@
+# Translator 工具配置
+translator:
+  # 分段阈值（token 数，近似估算）
+  threshold: 2048
+  # 默认语言对
+  source_lang: "zh"
+  target_lang: "en"
+  # 数据文件路径（相对于项目根目录）
+  glossary: null
+  style: null
+  journal: null

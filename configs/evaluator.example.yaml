@@ -1,0 +1,35 @@
+# HDT Evaluator 配置
+# 评估 OCR 准确度与结构化提取质量
+
+scoring:
+  ocr_weights:
+    cer: 0.50
+    wer: 0.30
+    proper_noun_accuracy: 0.20
+  structure_weights:
+    anchor_integrity: 0.35
+    heading_accuracy: 0.25
+    annotation_accuracy: 0.25
+    format_compliance: 0.15
+  overall_weights:
+    ocr_score: 0.50
+    structure_score: 0.40
+    semantic_fidelity: 0.10
+  grades:
+    A: 0.95
+    B: 0.85
+    C: 0.70
+    D: 0.50
+    F: 0.0
+
+semantic:
+  sample_rate: 0.1
+  error_threshold: 0.15
+  diff_threshold: 0.20
+
+equiv_tables:
+  enabled: ["cjk"]
+
+report:
+  format: "both"
+  output_dir: "./eval_reports"
