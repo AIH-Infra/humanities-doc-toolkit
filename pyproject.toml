@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "humanities-doc-toolkit"
-version = "0.3.0"
+version = "0.5.0"
 description = "Humanities Doc Toolkit: AIH-Infra foundational CLI toolkit for humanities research workflows"
 readme = "README.md"
 requires-python = ">=3.10"
@@ -42,7 +42,7 @@ Issues = "https://github.com/AIH-Infra/humanities-doc-toolkit/issues"
 
 [project.optional-dependencies]
 test = ["pytest"]
-dev = ["pytest", "build"]
+dev = ["pytest", "build", "ruff"]
 
 [project.scripts]
 hdt = "hdt.cli:main"
@@ -53,6 +53,8 @@ hdt-classifier-apply = "hdt.classifier.cli:apply_main"
 hdt-scholarmd = "hdt.scholarmd.cli:main"
 hdt-translator = "hdt.translator.cli:main"
 hdt-evaluator = "hdt.evaluator.cli:main"
+hdt-pdf-quality = "hdt.pdf_quality.cli:main"
+hdt-worker = "hdt.core.worker:main"
 
 [tool.setuptools]
 package-dir = {"" = "src"}
@@ -63,4 +65,16 @@ where = ["src"]
 [tool.setuptools.package-data]
 "hdt.resources.configs" = ["*.example.yaml"]
 "hdt.translator.profiles" = ["*.example.yaml"]
+"hdt.scholarmd" = ["data/reference.docx"]
 "hdt.evaluator.ocr.equiv_tables" = ["*.json"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.ruff]
+line-length = 120
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["F", "E9"]

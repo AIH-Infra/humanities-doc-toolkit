@@ -1,14 +1,12 @@
 # -*- coding: utf-8 -*-
 from __future__ import annotations
 
-import os
 import re
 import json
 import time
 import math
 import shutil
 import logging
-from dataclasses import dataclass
 from pathlib import Path
 from datetime import datetime
 from collections import defaultdict
@@ -128,7 +126,7 @@ class AIServiceSelector:
 
         if not av:
             print(f"{Fore.RED}❌ 未检测到可用的AI服务配置{Style.RESET_ALL}")
-            print("请检查 global.yaml 中 ai_services.services.* 的 enabled 与 api_keys")
+            print("请检查 configs/global.yaml 中 ai_services.services.* 的 enabled 与 api_keys")
             return None
 
         for i, s in enumerate(av, 1):
@@ -158,7 +156,7 @@ class FilteringModeSelector:
     def _load_modes(self) -> Dict[str, Any]:
         modes = self.cfg.get("document_sorting", {}).get("filtering_modes", {})
         if not isinstance(modes, dict) or not modes:
-            raise ValueError("sorter.yaml 缺少 document_sorting.filtering_modes [1]")
+            raise ValueError("sorter.yaml 缺少 document_sorting.filtering_modes")
         return modes
 
     def show_mode_menu(self) -> Dict[str, Any]:
@@ -398,7 +396,8 @@ class EnhancedAPIManager:
         model = self.service_cfg.get("model")
         timeout = int(self.service_cfg.get("timeout", 60))
         max_tokens = int(self.service_cfg.get("max_tokens", 3000))
-        temperature = float(self.service_cfg.get("temperature", 0.1))
+        _t = self.service_cfg.get("temperature", 0.1)
+        temperature = None if _t is None else float(_t)  # null = 不发送 temperature
 
         # Claude [1]
         if service_name == "claude" or "anthropic" in base_url:
@@ -453,8 +452,10 @@ class EnhancedAPIManager:
             "model": model,
             "messages": [{"role": "user", "content": prompt}],
             "max_tokens": max_tokens,
-            "temperature": temperature,
+            "thinking": {"type": "disabled"},
         }
+        if temperature is not None:
+            payload["temperature"] = temperature
         t0 = time.time()
         try:
             r = self.session.post(base_url, headers=headers, json=payload, timeout=timeout)
@@ -802,14 +803,14 @@ class ReportWriter:
 
         try:
             with report_path.open("w", encoding="utf-8") as f:
-                f.write(f"Smart Document Sorter v5.1 - 核心逻辑移植版（工具链）\n")
+                f.write("Smart Document Sorter v5.1 - 核心逻辑移植版（工具链）\n")
                 f.write("=" * 60 + "\n\n")
                 f.write(f"用户研究需求: {user_query}\n")
                 f.write(f"筛选模式: {mode.get('name', mode.get('key','mode'))}\n")
                 f.write(f"分拣时间: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}\n")
                 f.write(f"结果文件夹: {target_folder}\n")
                 f.write(f"最终文档数量: {len(documents)}\n")
-                f.write(f"分析方法: 两轮筛选（文件名批量 + 内容深度）+ 可选普遍化增强\n\n")
+                f.write("分析方法: 两轮筛选（文件名批量 + 内容深度）+ 可选普遍化增强\n\n")
 
                 f.write("API调用统计:\n")
                 f.write("-" * 30 + "\n")
@@ -996,7 +997,7 @@ class SorterEngine:
         print(f"   筛选模式: {mode.get('name', mode.get('key','mode'))}")
         print(f"   最大线程: {max_threads}")
         print(f"   输出: {Path(output_dir).name}")
-        print(f"   操作: copy\n")
+        print("   操作: copy\n")
 
         start = time.time()
 

@@ -45,6 +45,8 @@ tmp/
 tests/**/reports*/
 
 # Local configs with secrets
+.env
+.env.*
 global.yaml
 renamer.yaml
 classifier.yaml
@@ -56,7 +58,9 @@ configs/*.yaml
 
 # Translator state
 .translator-state.yaml
-**/.translator-state.yaml
+.*.translator-state.yaml
+.translator-state.lock
+.*.translator-state.lock
 
 # Conflict / temporary files
 *sync-conflict*

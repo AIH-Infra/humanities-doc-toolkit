@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import re
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any, Dict, List, Tuple
 
 
 def load_text(path: str) -> Tuple[str, Dict[str, Any]]:
@@ -24,7 +24,10 @@ def load_text(path: str) -> Tuple[str, Dict[str, Any]]:
 
 def _load_pdf(p: Path, meta: Dict[str, Any]) -> Tuple[str, Dict[str, Any]]:
     """Extract embedded text layer from PDF using PyMuPDF."""
-    import fitz
+    try:
+        import pymupdf as fitz  # PyMuPDF >= 1.24.3; avoids the deprecated 'fitz' alias warning
+    except ImportError:
+        import fitz  # older PyMuPDF
     doc = fitz.open(str(p))
     meta["page_count"] = len(doc)
     pages = []

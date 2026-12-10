@@ -3,6 +3,11 @@ from __future__ import annotations
 
 import argparse
 import json
+from pathlib import Path
+
+_CONFIG_DIR = Path(__file__).resolve().parents[2] / "configs"
+_DEFAULT_GLOBAL_CONFIG = str(_CONFIG_DIR / "global.yaml")
+_DEFAULT_TOOL_CONFIG = str(_CONFIG_DIR / "sorter.yaml")
 
 def _output(result: dict, use_json: bool):
     if use_json:
@@ -16,8 +21,8 @@ def _output(result: dict, use_json: bool):
 
 def main():
     p = argparse.ArgumentParser(prog="hdt-sorter", description="智能文档分拣（两轮筛选）- CLI")
-    p.add_argument("--global-config", default="global.yaml")
-    p.add_argument("--config", default="sorter.yaml")
+    p.add_argument("--global-config", default=_DEFAULT_GLOBAL_CONFIG)
+    p.add_argument("--config", default=_DEFAULT_TOOL_CONFIG)
     p.add_argument("-i", "--input", help="源文件夹")
     p.add_argument("-o", "--output", help="输出目录")
     p.add_argument("-q", "--query", help="研究需求")

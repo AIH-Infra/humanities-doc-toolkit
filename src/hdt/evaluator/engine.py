@@ -6,7 +6,6 @@ import logging
 from typing import Any, Dict, List, Optional, Tuple
 
 from ..common.ai_client import AIClient
-from ..common.output import format_result
 from ..config.loader import load_merged_config
 from .loaders.loader import load_text, load_contexture_meta
 from .alignment import align_by_pages
@@ -85,7 +84,7 @@ class EvaluatorEngine:
             if high_err:
                 regions = [{"gt": a["gt"], "sample": a["sample"], **a}
                            for a in aligned if a.get("matched")]
-                result["semantic"] = spot_check_regions(self.ai_client, regions, rate)
+                self._run_semantic(result, spot_check_regions, regions, rate)
 
         result["overall_score"], result["grade"] = self._compute_overall(result)
         self._generate_reports(result, report_format, report_dir)
@@ -108,7 +107,7 @@ class EvaluatorEngine:
         rate = semantic_sample_rate or self.config.get("semantic", {}).get("sample_rate", 0.1)
         paragraphs = [p.strip() for p in sa_text.split("\n\n") if p.strip()]
         if paragraphs:
-            result["semantic"] = spot_check_no_gt(self.ai_client, paragraphs, rate)
+            self._run_semantic(result, spot_check_no_gt, paragraphs, rate)
 
         result["overall_score"], result["grade"] = self._compute_overall(result)
         self._generate_reports(result, report_format, report_dir)
@@ -153,13 +152,20 @@ class EvaluatorEngine:
         diff_threshold = self.config.get("semantic", {}).get("diff_threshold", 0.20)
         diffs = self._find_pairwise_diffs(gt_text, samples, diff_threshold)
         if diffs:
-            result["semantic"] = spot_check_compare(self.ai_client, diffs, rate)
+            self._run_semantic(result, spot_check_compare, diffs, rate)
 
         result["overall_score"], result["grade"] = self._compute_overall(result)
         self._generate_reports(result, report_format, report_dir)
         return result
 
     # ── Internal helpers ──
+
+    def _run_semantic(self, result: Dict[str, Any], check_fn, items, rate) -> None:
+        """Run an LLM spot-check; without a usable AI service skip it instead of aborting the evaluation."""
+        try:
+            result["semantic"] = check_fn(self.ai_client, items, rate)
+        except Exception as exc:  # no API key, network failure, ...
+            result["semantic_skipped"] = f"{type(exc).__name__}: {exc}"
 
     def _compute_overall(self, result: Dict[str, Any]) -> Tuple[float, str]:
         weights = self.config.get("scoring", {}).get("overall_weights", {

@@ -1,11 +1,25 @@
 # Translator 工具配置
 translator:
-  # 分段阈值（token 数，近似估算）
+  # 每批 token 上限（近似估算）
   threshold: 2048
-  # 默认语言对
+  # 默认语言对（init 未指定时使用）
   source_lang: "zh"
   target_lang: "en"
-  # 数据文件路径（相对于项目根目录）
+  # 数据文件路径
   glossary: null
   style: null
   journal: null
+  # 硬换行 / 跨页截断的正文合并为段落后再翻译（旧状态文件自动沿用逐行）
+  join_paragraphs: true
+  # parallel 模式默认并发数
+  max_workers: 4
+  # 单次请求超时（秒）；整批译文较长，比全局 api_request_timeout 宽
+  request_timeout: 300
+  # 每批输出 token 上限（按原文长度自动估算，不超过此值）
+  max_output_tokens: 8192
+  # 截断 / 编号错位 / 段间错位时，同一批原样重试几次后再拆批
+  batch_attempts: 2
+  # 本次运行的 token 用量上限，0 = 不限；到达后停止，剩余段落保持待译
+  max_job_tokens: 0
+  # 文档锁多久没有心跳视为崩溃遗留（秒）
+  lock_stale_seconds: 1800

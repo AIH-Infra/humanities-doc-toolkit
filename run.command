@@ -6,9 +6,10 @@ cd "$ROOT"
 
 LOG="$ROOT/run_macos_launch.log"
 exec > >(tee -a "$LOG") 2>&1
+trap 'code=$?; echo "[ERROR] 启动失败，ExitCode=$code。请查看日志: $LOG"; read -r -p "按回车退出..."' ERR
 
 echo "================================================"
-echo "Humanities Doc Toolkit (v0.3.0) - macOS Launcher"
+echo "Humanities Doc Toolkit (v0.5.0) - macOS Launcher"
 echo "Workdir: $ROOT"
 echo "Log: $LOG"
 echo "================================================"

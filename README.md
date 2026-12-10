@@ -41,67 +41,110 @@ HDT 不是完整的研究平台，也不是图形化文献管理软件。它是 
 | ScholarMD | `hdt scholarmd` | 处理 Markdown、docx、PDF 衍生文本的迁移与编译。 | 写入指定输出文件。 |
 | Translator | `hdt translator` | 对 Markdown 长文进行分段、翻译、润色、状态跟踪和导出。 | 写入状态文件和导出文件。 |
 | Evaluator | `hdt evaluator` | 评估 OCR 或结构化文本结果的质量。 | 写入评估报告。 |
+| PDF Quality | `hdt pdf-quality` | 检查 PDF 是否有文字层及质量，`--move` 会移动问题文件。 | 默认不改动。 |
+| PDF Layers | `hdt pdf-layers` | 判定文字层类型（原生/不可见 OCR 层/叠加层/纯图像），`--strip OUTDIR` 输出去除不可见层的副本。 | 只读；副本写入新目录，不覆盖。 |
 
 ## 4. 安装
 
-HDT 要求 Python 3.10 或更高版本。建议使用 Python 3.12。
+HDT 要求 Python 3.10 或更高版本。建议使用 Python 3.12。ScholarMD 还需要在 PATH 中安装 [pandoc](https://pandoc.org/)（如 `winget install JohnMacFarlane.Pandoc`）。
+
+### 4.1 推荐安装方式
 
 在项目目录中安装：
 
 ```bash
-python -m pip install -e .
+py -3.12 -m pip install --user -e .
 ```
 
 安装开发与测试依赖：
 
 ```bash
-python -m pip install -e ".[dev]"
+py -3.12 -m pip install --user -e ".[dev]"
 ```
 
-Windows 可以运行：
+如果你已经把 `C:\Users\<用户名>\AppData\Roaming\Python\Python312\Scripts` 加入 PATH，就可以直接运行：
+
+```bash
+hdt --help
+```
+
+### 4.2 改完代码后是否需要重新安装
+
+如果你使用的是 `-e`（editable）安装，那么：
+
+- **普通源码修改通常不需要重新安装**；
+- 重新打开终端后，`hdt` 通常会直接使用最新源码；
+- 只有在以下情况才建议重新执行一次安装：
+  - 新增或修改了依赖；
+  - 修改了 `pyproject.toml`；
+  - 修改了 console scripts / 入口点；
+  - 你不是用 `-e` 安装，而是普通 `pip install .`。
+
+重新安装命令：
+
+```bash
+py -3.12 -m pip install --user -e .
+```
+
+可通过以下命令检查实际入口：
+
+```bash
+py -3.12 -m pip show humanities-doc-toolkit
+hdt --help
+```
+
+### 4.3 一键启动脚本
+
+Windows：
 
 ```bat
 run_windows.bat
 ```
 
-macOS、Linux 或 WSL 可以运行：
+macOS、Linux 或 WSL：
 
 ```bash
 bash run.sh
 ```
 
-macOS Finder 双击入口可以使用：
+macOS Finder 双击入口：
 
 ```bash
 bash run.command
 ```
 
-如果当前 shell 中的 `hdt` 命令指向旧虚拟环境，应优先检查 PATH 或重新创建虚拟环境。可通过以下命令检查实际入口：
+这些脚本会在项目目录下创建并使用 `.venv`，然后通过 `.venv` 中的 Python 启动 `python -m hdt.cli`。
 
-```bash
-python -m pip show humanities-doc-toolkit
-hdt --help
-```
+注意：
+
+- `run_windows.bat` 会在脚本目录中运行，并在结束时停留窗口；
+- `run.sh` / `run.command` 使用严格模式（`set -euo pipefail`），如果创建虚拟环境、安装依赖或启动 CLI 失败，会立即退出并把错误写入日志；
+- 如果一键启动看起来像“闪退”，优先检查项目目录下的 `run_windows.log`、`run_unix.log` 或 `run_macos_launch.log`；
+- Windows 脚本会优先使用项目内 `.venv`，不会依赖你当前 shell 中的 `hdt` 命令是否已经在 PATH 中。
 
 ## 5. 首次运行与配置文件
 
-首次进入具体功能时，HDT 会从包内模板在当前工作目录生成本地配置文件：
+HDT 默认使用项目目录下的 `configs/`（可编辑安装），可用环境变量 `HDT_CONFIG_DIR` 覆盖；普通 pip 安装时回退到用户目录（Windows `%APPDATA%\hdt`，其他系统 `~/.config/hdt`）。
+
+默认配置路径为：
 
 ```text
-global.yaml
-renamer.yaml
-classifier.yaml
-sorter.yaml
-evaluator.yaml
-translator.yaml
+configs/global.yaml
+configs/renamer.yaml
+configs/classifier.yaml
+configs/sorter.yaml
+configs/evaluator.yaml
+configs/translator.yaml
 ```
 
-其中 `global.yaml` 用于配置 AI 服务、模型和 API key。各模块专用配置文件用于控制具体工具行为。
+其中 `configs/global.yaml` 用于配置 AI 服务、模型和 API key。各模块专用配置文件用于控制具体工具行为。
 
-仓库只保留示例配置：
+如果这些文件不存在，CLI 会在启动时自动从包内示例模板创建到 `configs/` 中。
+
+仓库中保留的模板来源为：
 
 ```text
-configs/*.example.yaml
+src/hdt/resources/configs/*.example.yaml
 ```
 
 本地运行产生的真实配置文件不应提交到版本库。示例配置中的 key 应保持为占位符，例如：
@@ -110,9 +153,11 @@ configs/*.example.yaml
 key: "YOUR_API_KEY_HERE"
 ```
 
+如果你此前把真实 key 写在项目根目录的 `global.yaml` 中，请迁移到 `configs/global.yaml`，因为新的默认链路会优先读取 `configs/`。
+
 ### 5.1 全局 AI 服务配置
 
-`global.yaml` 的核心结构为：
+`configs/global.yaml` 的核心结构为：
 
 ```yaml
 ai_services:
@@ -132,8 +177,8 @@ ai_services:
 
 ### 5.2 配置安全规则
 
-- 不提交 `global.yaml`、`renamer.yaml`、`classifier.yaml`、`sorter.yaml`、`evaluator.yaml`、`translator.yaml`；
-- 不提交 `.translator-state.yaml`；
+- 不提交 `configs/global.yaml`、`configs/renamer.yaml`、`configs/classifier.yaml`、`configs/sorter.yaml`、`configs/evaluator.yaml`、`configs/translator.yaml`；
+- 不提交翻译状态文件 `.*.translator-state.yaml`、旧版 `.translator-state.yaml` 或对应的锁文件；
 - 不提交任何真实 API key、token、secret 或 Bearer 凭据；
 - 公开仓库中只保留 `*.example.yaml`；
 - 修改配置后应先用少量样本验证，再批量运行。
@@ -156,6 +201,7 @@ hdt
 5) ScholarMD  学术文档编译/迁移
 6) Translator 学术论文翻译
 7) Evaluator  OCR/结构化提取质量评估
+8) PDF Quality PDF OCR 质量检查
 0) 退出
 ```
 
@@ -219,7 +265,7 @@ hdt renamer \
 | --- | --- |
 | `-i, --input` | 输入目录。 |
 | `-o, --output` | 输出目录，默认为 `./output`。 |
-| `--service` | 使用的 AI 服务名，对应 `global.yaml`。 |
+| `--service` | 使用的 AI 服务名，对应 `configs/global.yaml`。 |
 | `--start-page` | 抽取起始页。 |
 | `--end-page` | 抽取结束页。 |
 | `--mode` | `category` 或 `rename_only`。 |
@@ -238,7 +284,7 @@ hdt renamer \
 
 ### 7.3 关键配置
 
-`renamer.yaml` 中的重要配置包括：
+`configs/renamer.yaml` 中的重要配置包括：
 
 - `processing.extraction.start_page`、`end_page`：默认抽取页码范围；
 - `processing.performance.max_workers`：并发处理线程数；
@@ -254,6 +300,13 @@ hdt renamer \
 - 处理失败文档会进入 `处理失败` 或加上失败标记；
 - 同名文件会自动追加后缀以避免覆盖；
 - 该模块会真实改名或移动文件，批量运行前应先使用少量样本测试。
+
+### 7.5 撤销与失败处理
+
+- AI 调用失败、解析失败的文件**一律不移动、不改名**，保持原样，记在结果里；连续多次 AI 失败（默认 5 次，`processing.performance.max_consecutive_ai_failures`）会熔断，其余文件不再处理。
+- 每次真实运行都会写一份 journal（JSONL，默认在输出目录 `renamer_journal_<时间>.jsonl`，可用 `--journal` 指定），逐条记录移动意图与结果。
+- 撤销：`hdt renamer --undo <journal>`（可加 `--dry-run` 先看），按倒序把文件挪回原处；只在"新位置存在、原位置空着"时才挪，绝不覆盖。
+- `--json` 时标准输出只有一个 JSON 对象，过程信息走标准错误。
 
 ## 8. Classifier：文献分类
 
@@ -290,7 +343,7 @@ hdt classifier-apply --log logs/classification_details_20260101_120000.json
 
 ### 8.3 关键配置
 
-`classifier.yaml` 中的重要配置包括：
+`configs/classifier.yaml` 中的重要配置包括：
 
 - `processing.confidence.min_threshold`：最低置信度阈值；
 - `processing.confidence.skip_low_confidence`：低置信度结果是否跳过；
@@ -331,7 +384,7 @@ hdt sorter -i ./papers -o ./selected -q "德国古典哲学与康德接受史" -
 
 ### 9.2 筛选模式
 
-`sorter.yaml` 默认提供以下模式：
+`configs/sorter.yaml` 默认提供以下模式：
 
 | 模式 | 说明 |
 | --- | --- |
@@ -395,78 +448,59 @@ hdt scholarmd --action decompile -i paper.docx -o paper.md
 - `decompile` 会写入指定 Markdown，并可能抽取媒体资源；
 - ScholarMD 不负责判断文献内容的学术正确性，只处理格式迁移和编译流程。
 
-## 11. Translator：章节级翻译辅助
+## 11. Translator：长文与整书翻译
 
-Translator 用于处理 Markdown 长文或章节级材料。其基本流程为：初始化分段状态，调用 AI 服务翻译，按需润色，检查术语一致性，最后导出结果。
+Translator 处理 Markdown 长文、章节乃至整本书（Contexture / OCR 导出的 Markdown）。流程：初始化分段状态 → 调用 AI 服务翻译 → 自动质检 → 按需润色 → 导出。中途中断可以接着跑，原文改动后可以只补译改过的段落。
 
 ### 11.1 工作流
 
-初始化翻译状态：
-
 ```bash
-hdt translator init -i chapter.md -o chapter_bilingual.md --source-lang zh --target-lang en
+hdt translator init -i book.md --source-lang en --target-lang zh   # 分段，生成状态文件
+hdt translator translate -i book.md --mode parallel --workers 8     # 翻译（可反复运行，只译待译/失败段）
+hdt translator status -i book.md                                    # 进度、质检汇总、原文是否改动
+hdt translator qa -i book.md                                        # 按当前规则与术语表重新质检（不调用模型）
+hdt translator translate -i book.md --segments 262,270              # 指定段落重译
+hdt translator polish -i book.md                                    # 润色（可选）
+hdt translator export -i book.md --format source-only               # 导出译文
 ```
 
-查看状态：
+`init` 的语言对与分段阈值默认取 `configs/translator.yaml`。已有译文时 `init` 拒绝覆盖，确需重来加 `--force`。
 
-```bash
-hdt translator status -i chapter.md
-```
+### 11.2 状态文件与文档锁
 
-执行翻译：
-
-```bash
-hdt translator translate -i chapter.md --mode serial
-```
-
-润色译文：
-
-```bash
-hdt translator polish -i chapter.md
-```
-
-检查一致性：
-
-```bash
-hdt translator check -i chapter.md --glossary glossary.yaml
-```
-
-导出结果：
-
-```bash
-hdt translator export -i chapter.md -o chapter_final.md --format source-only
-```
-
-清理段落标记：
-
-```bash
-hdt translator clean -i chapter_final.md -o chapter_clean.md
-```
-
-### 11.2 状态文件
-
-Translator 会在输入文件所在目录生成状态文件：
+每篇文档一个状态文件，放在原文旁边：
 
 ```text
-<输入文件所在目录>/.translator-state.yaml
+<目录>/.<文件名>.translator-state.yaml
 ```
 
-该文件记录源文件、输出文件、语言方向、分段、批次、翻译进度和 profile 路径。状态文件属于运行产物，不应提交到版本库。
+记录分段、每段状态（pending / translated / review / polished / approved / failed）、译文、润色前旧稿（`drafts`）、质检问题（`qa`）、错误与每批用量。每翻完一批原子保存一次，中断最多损失一批。旧版同目录共用的 `.translator-state.yaml`，只要记录的源文件就是本文件，仍会继续使用。
 
-### 11.3 分段与模式
+翻译与润色期间持有文档锁 `.<文件名>.translator-state.lock`，同一文档不能被两个进程同时写；进程崩溃留下的锁超过 30 分钟（`lock_stale_seconds`）没有心跳会自动接管。
 
-Translator 会按 Markdown 行结构识别标题、正文、引用、脚注、表格、代码块等片段，并按阈值组织为 batch。
+### 11.3 分段
 
-`translate` 支持两种模式：
+- 分段单位是 Markdown 段落：硬换行的多行正文合为一段，行尾连字符断词会接回。
+- 被分页截断的段落（中间只隔着页码 `{N}`、分隔线、页注释，上一段没有句末标点，下一页小写开头）合为一段翻译，导出时页码放在这段译文之后。
+- 页码 `{N}`、分隔线、单独成行的图片、纯锚点 HTML 原样保留，不送翻译；代码块不翻译。
+- 原文改动后，每个动作都会按内容哈希重新对齐：没改的段落保留译文，改过的回到待译，对不上的旧译文存进 `orphans`。
 
-| 模式 | 说明 |
-| --- | --- |
-| `serial` | 串行翻译，带有限滑动上下文，适合论文或章节。 |
-| `parallel` | 并行翻译，不依赖上下文，适合相互独立的批量段落。 |
+### 11.4 稳健性
 
-### 11.4 Profile 文件
+- 模型输出用编号标记 `[[S1]]` 对齐，缺段、多段、重号都能发现；回复前的开场白会被忽略。
+- 回复被截断、编号对不上、或某段译文长短明显不成比例（疑似内容在段间挪动）时，先原样重试一次，再把批次对半拆开递归处理；拆到单段仍失败只把该段记为 failed，下次运行自动重试。
+- 鉴权失败、配置错误等再试无用的错误会让整次运行停下。
+- `translator.max_job_tokens` 可设用量上限，到达后停止，剩余段落保持待译。
 
-Translator 可使用以下 profile：
+### 11.5 自动质检
+
+每段译文都会检查：空译文、漏译（译文与原文几乎相同）、长度比例异常、脚注引用 `[^n]` 不一致、三位以上数字（年份、页码）缺失、术语表未遵守、标题标记丢失。有问题的段落标为 `review`，译文保留不丢弃。书目条目、纯引注、只有人名的短段、源语言之外的文字（如中文论文里的德文书目）照录原文不算漏译；"1760s" 译成"18世纪60年代"不算缺数字。
+
+### 11.6 润色
+
+`polish` 只处理 translated / review 段落，覆盖前把旧译文存入 `drafts`；润色稿的质检问题比原译文多时不采用。润色后状态为 `polished`，`approved` 留给人工确认。
+
+### 11.7 Profile 文件
 
 ```text
 src/hdt/translator/profiles/glossary.example.yaml
@@ -474,32 +508,23 @@ src/hdt/translator/profiles/style.example.yaml
 src/hdt/translator/profiles/journal.example.yaml
 ```
 
-可在 `translator.yaml` 中设置默认路径，也可以通过命令行参数覆盖：
+术语表只把本批原文中出现过的词条放进提示。可在 `configs/translator.yaml` 设默认路径，或用 `--glossary` / `--style` 覆盖。
 
-```bash
-hdt translator init -i chapter.md --glossary glossary.yaml --style style.yaml --journal journal.yaml
-hdt translator translate -i chapter.md --glossary glossary.yaml --style style.yaml
-```
-
-### 11.5 导出格式
-
-`export` 支持以下格式：
+### 11.8 导出格式
 
 | 格式 | 说明 |
 | --- | --- |
-| `source-only` | 输出目标译文为主的文件。 |
-| `interleaved` | 源文和译文交错输出。 |
-| `parallel` | 源文和译文并列结构输出。 |
+| `source-only` | 只保留译文（未译段落保留原文）。 |
+| `interleaved` | 原文与译文交错。 |
+| `parallel` | 原文全文 + 分隔线 + 译文全文（按状态文件中的语言对区分）。 |
 
-导出时会生成或更新双语中间文件：
+导出时会生成双语中间文件 `<源文件名>_bilingual.md`；`init` 默认的输出文件名是 `<源文件名>_translated.md`。有待译或失败段落时导出状态为 `partial`。
 
-```text
-<源文件名>_bilingual.md
-```
+### 11.9 实测与能力边界
 
-### 11.6 能力边界
+2026-12-05 实测：一本 281 页的英文学术论文集（OUP 2017）英译中，`gpt-6-luna`，parallel 8 并发，首轮约 5 分钟、约 54 万 token、无失败；修正后 1228 段中 14 段待人工审，281 个页码标记全部保留。
 
-当前 Translator 适合章节级、长文级翻译辅助。它不等同于成熟的书籍翻译系统。整本书翻译还需要补充多章节 manifest、全书术语一致性、严格 segment 对齐、失败重试、审校状态和全书 QA 检查。
+尚未覆盖：脚注跨页续接；全书术语自动抽取；按章节带上下文的并行模式。
 
 ## 12. Evaluator：OCR 与结构化质量评估
 
@@ -547,7 +572,7 @@ hdt evaluator --mode ground-truth --ground-truth gt.md --sample sample.md --modu
 
 ### 12.3 配置与报告
 
-`evaluator.yaml` 中的重要配置包括：
+`configs/evaluator.yaml` 中的重要配置包括：
 
 - `scoring.ocr_weights`：OCR 评分权重；
 - `scoring.structure_weights`：结构评分权重；
@@ -616,6 +641,29 @@ AIH-Infra 的整体架构可概括为材料层、检索层和理解层。HDT 主
 
 HDT 的价值不在于替代人文学术训练，而在于减少重复性劳动，使研究者把精力集中到史料判断、语境重建、概念辨析和论证评估等更高阶任务上。
 
+### 14.1 个人版与服务版
+
+同一套引擎，两个入口，差别只在运行约束：
+
+| | 个人版 `hdt` | 服务版 `hdt-worker` |
+| --- | --- | --- |
+| 使用场景 | 本机一人使用 | AIH-Infra 文献处理服务网关派发任务 |
+| 交互菜单 | 有 | 无 |
+| 路径 | 不限 | 必须在任务工作区内，越界拒绝（撤销前也核对 journal 中的路径） |
+| AI 服务 | 本机配置中的任一服务 | 部署方白名单；任务参数不能指定端点或密钥 |
+| 用量 | 不限 | 每任务 token 上限、并发上限 |
+| 记录 | 可选 | 必写 `events.jsonl`（进度事件）、`run_manifest.json`（版本、模型、提示词指纹、输入哈希、用量；已脱敏）、`result.json` |
+
+服务版调用：
+
+```bash
+hdt-worker --job job.json --job-dir "./job" --workspace "./workspace" \
+           --global-config "./global.yaml" --allowed-services deepseek \
+           --max-job-tokens 2000000 --max-workers 4
+```
+
+`job.json` 形如 `{"tool": "translator", "action": "translate", "params": {"input": "book.md", "mode": "parallel"}}`。退出码：0 成功、3 部分完成、1 出错、2 被拒绝。目前接入 translator（init / translate / polish / status / qa / check / export）与 renamer（run / undo）。代码入口是 `hdt.core.run_job`。
+
 ## 15. 典型工作流
 
 ### 15.1 文献入库前整理
@@ -650,16 +698,16 @@ HDT 的价值不在于替代人文学术训练，而在于减少重复性劳动�
   → 回到 OCR 或结构化流程修正
 ```
 
-### 15.4 章节级翻译辅助
+### 15.4 长文与整书翻译
 
 ```text
-章节 Markdown
-  → Translator init
-  → translate
-  → polish
-  → check
-  → export
-  → 人工审校
+书籍 / 章节 Markdown（Contexture 导出）
+  → translator init（--source-lang / --target-lang，可带 --glossary）
+  → translate（整书用 --mode parallel --workers 8；论文用 serial）
+  → status / qa：看 review 段落的问题类别，必要时 --segments 指定重译
+  → polish（可选）
+  → export（source-only 译文；interleaved 双语对照）
+  → 人工审校 review 段落
 ```
 
 ## 16. 测试与验证
@@ -686,12 +734,17 @@ hdt evaluator --help
 
 当前测试主要覆盖：
 
-- CLI help 入口；
-- 包内配置资源；
-- Translator 状态文件路径；
-- Evaluator 本地最小评估流程。
+- CLI help 入口、包内配置资源、Evaluator 本地最小评估流程；
+- 统一 AI 客户端：截断检测、429/5xx 重试、密钥鉴权失败下线、`temperature: null`；
+- Renamer：失败不移动、熔断、journal 与撤销、`--json` 输出纯净、文件名清洗；
+- Translator：编号对齐、截断/错位拆批、单段失败、鉴权中止、原文改动后重对齐、逐批落盘、质检、润色、分页拼接、文档锁；
+- 服务版：工作区越界拒绝、参数与服务白名单、用量上限、事件与运行清单、`hdt-worker` 端到端。
 
-测试不覆盖真实外部 API 调用。使用 AI 服务的功能需要用户自行配置 key，并用小样本验证。
+模型调用由本地假服务（`tests/fake_llm.py`，OpenAI 兼容）模拟，不需要真实密钥。真实模型的效果仍需用小样本实测（见 11.9）。
+
+```bash
+PYTHONPATH="src;." python -m pytest -q tests      # Windows；Linux/macOS 用 src:.
+```
 
 ## 17. 仓库卫生与安全
 
@@ -702,8 +755,8 @@ hdt evaluator --help
 - `*.egg-info/`、`build/`、`dist/`；
 - `logs/`、`output/`、`classified/`、`eval_reports/`；
 - `*sync-conflict*`；
-- `.translator-state.yaml`；
-- 真实 `global.yaml`、`translator.yaml` 等本地配置；
+- 翻译状态和锁文件；
+- 真实 `configs/global.yaml`、`configs/translator.yaml` 等本地配置；
 - 任何真实 API key、token、secret 或 Bearer 凭据。
 
 ## 18. Roadmap

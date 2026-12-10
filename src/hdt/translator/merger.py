@@ -4,60 +4,63 @@ from __future__ import annotations
 
 import re
 from pathlib import Path
-from typing import Dict, List
+from typing import List
 
 from .state import TranslatorState
-from .segmenter import classify_lines, BLANK, COMMENT, META, AUTHOR_LINE
+from .segmenter import classify_lines, BLANK, COMMENT, META, AUTHOR_LINE, MARKUP, _RE_COMMENT, _RE_PASSTHROUGH
 
 
-_MARKER_RE = re.compile(r"^\s*<!--\s*B\d+;\s*(?:§\d+(?:/\d+)?|fn);\s*\w+\s*-->\s*$")
+_MARKER_RE = re.compile(r"^\s*<!--\s*B\d+;\s*(?:§\d+(?:/\d+)?|fn);\s*[\w-]+\s*-->\s*$")
+_MARKER_LANG_RE = re.compile(r";\s*([\w-]+)\s*-->\s*$")
 
 
 def merge_bilingual(input_path: Path, state: TranslatorState) -> str:
-    """将原文与译文合并为 interleaved 双语对照格式。"""
+    """将原文与译文合并为 interleaved 双语对照格式。``state`` 须已按当前原文 resync。
+
+    原文部分照抄原始行（保留硬换行），译文跟在其后；没有译文的单元原样透传。
+    """
     text = input_path.read_text(encoding="utf-8")
-    classified = classify_lines(text)
-    translations = state.data.get("translations", {})
-    segments = state.data.get("segments", {})
+    raw_lines = text.splitlines()
+    join = bool(state.data.get("join_paragraphs", int(state.data.get("schema", 1)) >= 2))
+    classified = classify_lines(text, join_paragraphs=join)
+    translations = state.data.get("translations", {}) or {}
+    segments = state.data.get("segments", {}) or {}
+    sid_of_line = {seg.get("line"): sid for sid, seg in segments.items()}
     total_segs = len(segments)
+    lang_src = state.data.get("source_lang", "zh")
+    lang_tgt = state.data.get("target_lang", "en")
 
-    lines = text.splitlines()
     output: List[str] = []
-
     for cl in classified:
-        # 不可翻译行直接透传
-        if cl.kind in (BLANK, COMMENT, META, AUTHOR_LINE):
-            output.append(cl.text)
+        original = "\n".join(raw_lines[cl.index:cl.last + 1]) if cl.kind != BLANK else cl.text
+        if cl.kind in (BLANK, COMMENT, META, AUTHOR_LINE, MARKUP):
+            output.append(original)
             continue
-
-        # 查找对应 seg_id
-        sid = _find_seg_id(cl.index, segments)
+        sid = sid_of_line.get(cl.index)
         if sid is None or sid not in translations:
-            output.append(cl.text)
+            output.append(original)
             continue
-
-        seg = segments[sid]
-        batch_id = seg.get("batch", 0)
-        lang_src = state.data.get("source_lang", "zh")
-        lang_tgt = state.data.get("target_lang", "en")
-
-        # 原文 + 标记（批次号, 段落号/总段落数）
+        batch_id = segments[sid].get("batch", 0)
+        # 跨页拼接的段落：行范围里夹着页码/分隔线，原文块里去掉，放到译文之后，导出时页码不丢
+        span = raw_lines[cl.index:cl.last + 1]
+        carried = [ln for ln in span if _RE_PASSTHROUGH.match(ln.strip()) or _RE_COMMENT.match(ln.strip())]
+        if carried:
+            body: List[str] = []
+            for ln in span:
+                if ln in carried or (not ln.strip() and body and not body[-1].strip()):
+                    continue
+                body.append(ln)
+            original = "\n".join(body).strip("\n")
         output.append(f"<!-- B{batch_id}; §{sid}/{total_segs}; {lang_src} -->")
-        output.append(cl.text)
+        output.append(original)
         output.append("")
-        # 译文 + 标记
         output.append(f"<!-- B{batch_id}; §{sid}/{total_segs}; {lang_tgt} -->")
         output.append(translations[sid])
         output.append("")
+        for ln in carried:
+            output.extend([ln, ""])
 
     return "\n".join(output)
-
-
-def _find_seg_id(line_index: int, segments: Dict) -> int | None:
-    for sid, seg in segments.items():
-        if seg.get("line") == line_index:
-            return sid
-    return None
 
 
 def _collapse_blanks(lines: List[str]) -> List[str]:
@@ -76,7 +79,7 @@ def _collapse_blanks(lines: List[str]) -> List[str]:
 
 
 def export_file(src: Path, out: Path, fmt: str = "source-only",
-                *, source_lang: str = "zh") -> dict:
+                *, source_lang: str = "zh", target_lang: str = "en") -> dict:
     """导出最终文件。根据 format 过滤标记和原文/译文。"""
     text = src.read_text(encoding="utf-8")
     lines = text.splitlines()
@@ -98,16 +101,17 @@ def export_file(src: Path, out: Path, fmt: str = "source-only",
             result.append(line)
         result = _collapse_blanks(result)
     elif fmt == "parallel":
-        # 中文全文 + 分隔线 + 英文全文
+        # 原文全文 + 分隔线 + 译文全文
         src_lines, tgt_lines = [], []
         current_lang = None  # None = 未标记区域
         for line in lines:
             if _MARKER_RE.match(line):
-                current_lang = "zh" if "zh" in line else "en"
+                m = _MARKER_LANG_RE.search(line)
+                current_lang = "src" if m and m.group(1) == source_lang else "tgt"
                 continue
-            if current_lang == "zh":
+            if current_lang == "src":
                 src_lines.append(line)
-            elif current_lang == "en":
+            elif current_lang == "tgt":
                 tgt_lines.append(line)
             else:
                 # 未标记内容（front matter / 作者行等）→ 仅放入源侧

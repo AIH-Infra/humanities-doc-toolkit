@@ -4,6 +4,11 @@ processing:
     end_page: 10
     max_text_length: 10000
     prompt_text_max_chars: 2000
+    # 以下为可选项，默认关闭：
+    # skip_page_markers: ["Google", "Herzog August Bibliothek"]  # 含这些字样的声明页跳过
+    # extra_pages_for_skipped: 6                                  # 跳过的页可顺延的页数
+    # strip_patterns: ["https?://\\S+"]                           # 逐页删除的噪声正则
+    # min_page_chars: 0                                           # 删噪后过短的页不计入页数窗口
 
   performance:
     # 你要求至少支持到 32
@@ -13,6 +18,11 @@ processing:
     min_key_ratio: 1.5
     enforce_key_ratio: true
     max_workers_cap: 32
+
+    # 每个文件的 AI 调用尝试次数
+    ai_attempts: 2
+    # 连续这么多个文件 AI 调用失败就熔断，其余文件不再处理（0 = 不熔断）
+    max_consecutive_ai_failures: 5
 
 directories:
   paths:

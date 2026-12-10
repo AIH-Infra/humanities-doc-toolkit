@@ -5,13 +5,13 @@ cd /d "%~dp0"
 
 set "LOG=%~dp0run_windows.log"
 echo ================================================================ > "%LOG%"
-echo Humanities Doc Toolkit (v0.3.0) - One-click Launcher            >> "%LOG%"
+echo Humanities Doc Toolkit (v0.5.0) - One-click Launcher            >> "%LOG%"
 echo Author: Baireinhold  Email: Baireinhold@163.com                 >> "%LOG%"
 echo Workdir: %cd%                                                   >> "%LOG%"
 echo ================================================================ >> "%LOG%"
 
 echo ================================================================
-echo Humanities Doc Toolkit (v0.3.0) - One-click Launcher
+echo Humanities Doc Toolkit (v0.5.0) - One-click Launcher
 echo Author: Baireinhold  Email: Baireinhold@163.com
 echo Log: %LOG%
 echo ================================================================
@@ -62,7 +62,19 @@ if not exist ".venv\Scripts\python.exe" (
 
 REM 2) 确保 pip + 升级 pip [16]
 ".venv\Scripts\python.exe" -m ensurepip --upgrade >> "%LOG%" 2>&1
+if errorlevel 1 (
+  echo [ERROR] ensurepip 失败。>> "%LOG%"
+  echo [ERROR] ensurepip 失败,请打开 run_windows.log 查看。
+  pause
+  exit /b 1
+)
 ".venv\Scripts\python.exe" -m pip install -U pip setuptools wheel >> "%LOG%" 2>&1
+if errorlevel 1 (
+  echo [ERROR] pip/setuptools/wheel 升级失败。>> "%LOG%"
+  echo [ERROR] pip/setuptools/wheel 升级失败,请打开 run_windows.log 查看。
+  pause
+  exit /b 1
+)
 
 REM 3) 安装项目(Editable) [16][13]
 echo [INFO] 安装/更新依赖(首次可能较慢，取决于网络，可能5分钟以上，请耐心等待)...
@@ -74,9 +86,12 @@ if errorlevel 1 (
   exit /b 1
 )
 
+echo [INFO] Venv Python: %cd%\.venv\Scripts\python.exe>> "%LOG%"
+echo [INFO] Config dir: %cd%\configs>> "%LOG%"
+echo [INFO] Global config: %cd%\configs\global.yaml>> "%LOG%"
 echo.
-echo [INFO] 启动总菜单(使用 .venv 的 python):python -m hdt.cli
-echo 提示:首次运行请编辑 global.yaml 填入 API key
+echo [INFO] 启动总菜单(使用 .venv 的 python): python -m hdt.cli
+echo 提示:首次运行请编辑 configs\global.yaml 填入 API key
 echo.
 
 REM 5) 用 venv 的 python 启动（统一入口 hdt.cli:main）[13][10][16]

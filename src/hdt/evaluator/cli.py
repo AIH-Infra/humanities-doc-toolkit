@@ -5,6 +5,11 @@ from __future__ import annotations
 import argparse
 import json
 import sys
+from pathlib import Path
+
+_CONFIG_DIR = Path(__file__).resolve().parents[2] / "configs"
+_DEFAULT_GLOBAL_CONFIG = str(_CONFIG_DIR / "global.yaml")
+_DEFAULT_TOOL_CONFIG = str(_CONFIG_DIR / "evaluator.yaml")
 
 
 def _build_parser() -> argparse.ArgumentParser:
@@ -29,9 +34,9 @@ def _build_parser() -> argparse.ArgumentParser:
                     help="报告输出目录")
     p.add_argument("--json", action="store_true",
                     help="JSON stdout（API 模式）")
-    p.add_argument("--config", default="evaluator.yaml",
+    p.add_argument("--config", default=_DEFAULT_TOOL_CONFIG,
                     help="工具配置路径")
-    p.add_argument("--global-config", default="global.yaml",
+    p.add_argument("--global-config", default=_DEFAULT_GLOBAL_CONFIG,
                     help="全局配置路径")
     return p
 

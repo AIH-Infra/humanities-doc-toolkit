@@ -2,10 +2,9 @@
 """HTML visualization report with diff highlighting."""
 from __future__ import annotations
 
-import difflib
 import html
 from pathlib import Path
-from typing import Any, Dict, List
+from typing import Any, Dict
 
 
 def generate_html_report(

@@ -2,7 +2,7 @@
 """OCR evaluation engine."""
 from __future__ import annotations
 
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List
 
 from .char_metrics import compute_metrics
 

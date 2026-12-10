@@ -48,8 +48,16 @@ def test_translator_state_is_next_to_input_and_cwd_is_stable(tmp_path, monkeypat
 
     assert result["status"] == "ok"
     assert Path.cwd() == cwd_before
-    assert (docs / ".translator-state.yaml").exists()
+    state_file = docs / ".paper.md.translator-state.yaml"
+    assert state_file.exists()
 
     status = engine.run(action="status", input_path="docs/paper.md")
     assert status["status"] == "ok"
-    assert status["summary"]["state"] == str(docs / ".translator-state.yaml")
+    assert status["summary"]["state"] == str(state_file)
+
+    # 同目录第二篇文档有自己的状态文件，互不覆盖
+    other = docs / "other.md"
+    other.write_text("另一篇。\n", encoding="utf-8")
+    assert engine.run(action="init", input_path=str(other))["status"] == "ok"
+    assert (docs / ".other.md.translator-state.yaml").exists()
+    assert engine.run(action="status", input_path="docs/paper.md")["summary"]["pending"] == 3

@@ -3,6 +3,11 @@ from __future__ import annotations
 
 import argparse
 import json
+from pathlib import Path
+
+_CONFIG_DIR = Path(__file__).resolve().parents[2] / "configs"
+_DEFAULT_GLOBAL_CONFIG = str(_CONFIG_DIR / "global.yaml")
+_DEFAULT_TOOL_CONFIG = str(_CONFIG_DIR / "classifier.yaml")
 
 def _output(result: dict, use_json: bool):
     if use_json:
@@ -19,8 +24,8 @@ def main():
         prog="hdt-classifier",
         description="人文学科文献归类(CLI) - 默认 dry-run"
     )
-    p.add_argument("--global-config", default="global.yaml")
-    p.add_argument("--config", default="classifier.yaml")
+    p.add_argument("--global-config", default=_DEFAULT_GLOBAL_CONFIG)
+    p.add_argument("--config", default=_DEFAULT_TOOL_CONFIG)
     p.add_argument("-i", "--input", help="输入目录")
     p.add_argument("-o", "--output", help="输出目录")
     p.add_argument("--mode", choices=["predefined", "dynamic", "hybrid"])
@@ -50,8 +55,8 @@ def apply_main():
         prog="hdt-classifier-apply",
         description="按 JSON 日志执行移动"
     )
-    p.add_argument("--global-config", default="global.yaml")
-    p.add_argument("--config", default="classifier.yaml")
+    p.add_argument("--global-config", default=_DEFAULT_GLOBAL_CONFIG)
+    p.add_argument("--config", default=_DEFAULT_TOOL_CONFIG)
     p.add_argument("--log", required=True, help="classification_details_*.json 路径")
     args = p.parse_args()
 

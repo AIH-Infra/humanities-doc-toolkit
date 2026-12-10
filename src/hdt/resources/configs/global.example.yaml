@@ -60,15 +60,13 @@ ai_services:
     claude:
       name: "claude"
       enabled: true
-      # 中转地址（原生 Anthropic Messages 格式）
-      base_url: "https://code.newcli.com/claude/aws/v1/messages"
-      # 可选: claude-sonnet-4-6 / claude-sonnet-4-6-thinking
-      #       claude-opus-4-6-thinking / claude-opus-4-5 / claude-opus-4-5-thinking
+      # Anthropic Messages API
+      base_url: "https://api.anthropic.com/v1/messages"
       model: "claude-sonnet-4-6"
       max_tokens: 2000
       temperature: 0.1
       api_keys:
-        - name: "claude_proxy_1"
+        - name: "claude_1"
           key: "YOUR_API_KEY_HERE"
           enabled: true
           status: "active"
@@ -77,15 +75,14 @@ ai_services:
     gemini:
       name: "gemini"
       enabled: true
-      # 中转地址（原生 Gemini generateContent 格式）
+      # Gemini generateContent API
       # 切换模型需同步改 base_url 中的模型名
-      # 可选: gemini-3-pro / gemini-3-flash / gemini-2.5-flash / gemini-2.5-pro
-      base_url: "https://code.newcli.com/gemini/v1beta/models/gemini-2.5-flash:generateContent"
+      base_url: "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent"
       model: "gemini-2.5-flash"
       max_tokens: 2000
       temperature: 0.1
       api_keys:
-        - name: "gemini_proxy_1"
+        - name: "gemini_1"
           key: "YOUR_API_KEY_HERE"
           enabled: true
           status: "active"

@@ -7,8 +7,10 @@ cd "$ROOT_DIR"
 LOG="$ROOT_DIR/run_unix.log"
 SENTINEL="$ROOT_DIR/.venv/.hdt_installed"
 
+trap 'code=$?; echo "[ERROR] 启动失败，ExitCode=$code。请查看日志: $LOG" | tee -a "$LOG"' ERR
+
 echo "================================================" | tee "$LOG"
-echo "Humanities Doc Toolkit (v0.3.0) - Launcher" | tee -a "$LOG"
+echo "Humanities Doc Toolkit (v0.5.0) - Launcher" | tee -a "$LOG"
 echo "Workdir: $ROOT_DIR" | tee -a "$LOG"
 echo "================================================" | tee -a "$LOG"
 

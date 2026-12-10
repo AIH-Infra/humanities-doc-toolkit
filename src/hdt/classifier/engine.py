@@ -27,7 +27,6 @@ from datetime import datetime
 from typing import Dict, List, Optional, Tuple, Any
 from concurrent.futures import ThreadPoolExecutor, as_completed
 
-import yaml
 import requests
 from requests.adapters import HTTPAdapter
 from urllib3.util.retry import Retry
@@ -35,7 +34,6 @@ from urllib3.util.retry import Retry
 from tqdm import tqdm
 
 from ..config.loader import load_merged_config  # loader 已提供 ai->ai_services 兼容映射
-from ..common.logging_utils import setup_logger
 
 
 PROJECT_NAME = "Humanities Doc Toolkit - Classifier"
@@ -195,7 +193,10 @@ class PDFExtractor:
 
     def _extract_with_pymupdf(self, doc: DocumentInfo) -> Tuple[str, bool]:
         try:
-            import fitz  # PyMuPDF
+            try:
+                import pymupdf as fitz  # PyMuPDF >= 1.24.3; avoids the deprecated 'fitz' alias warning
+            except ImportError:
+                import fitz  # older PyMuPDF
         except Exception as e:
             doc.error = "缺少依赖 PyMuPDF（请 pip install PyMuPDF）"
             self.logger.error(f"缺少 PyMuPDF: {e}")
@@ -470,6 +471,12 @@ class AIClassifier:
                 if isinstance(k, dict) and k.get("enabled", False) and str(k.get("key", "")).strip():
                     self.pool.append((name, scfg, k))
 
+        # 默认服务优先：active_service 有可用密钥时只用它；否则退回全部 enabled 服务的混合池
+        active = cfg.get("ai_services", {}).get("active_service")
+        active_pool = [p for p in self.pool if p[0] == active]
+        if active_pool:
+            self.pool = active_pool
+
         self._idx = 0
         if not self.pool:
             raise ValueError("未配置任何可用AI服务（ai_services.services.*.enabled + api_keys[].enabled）")
@@ -564,7 +571,8 @@ class AIClassifier:
         base_url = str(scfg.get("base_url", "")).rstrip("/")
         model = scfg.get("model", "")
         max_tokens = int(scfg.get("max_tokens", 300))
-        temperature = float(scfg.get("temperature", 0.1))
+        _t = scfg.get("temperature", 0.1)
+        temperature = None if _t is None else float(_t)  # null = 不发送 temperature
 
         # Claude
         if service_name == "claude" or "anthropic" in base_url:
@@ -617,8 +625,10 @@ class AIClassifier:
                 {"role": "user", "content": prompt},
             ],
             "max_tokens": max_tokens,
-            "temperature": temperature,
+            "thinking": {"type": "disabled"},
         }
+        if temperature is not None:
+            payload["temperature"] = temperature
         r = self.session.post(url, headers=headers, json=payload, timeout=self.timeout)
         r.raise_for_status()
         data = r.json()
@@ -865,12 +875,12 @@ class ClassifierEngine:
         print(f"🔗 {__github__}")
         print("-" * 70)
         print("📝 专门针对人文学科的智能文献分类与归档工具(可复核/低风险)")
-        print("核心流程: 扫描 → 提取 → AI分类 → 置信度过滤 → 生成清单/日志 [12]")
+        print("核心流程: 扫描 → 提取 → AI分类 → 置信度过滤 → 生成清单/日志")
         print("安全策略:")
         print("  1) 默认 dry-run：只生成 JSON/TXT 清单，不移动文件（更安全）")
         print("  2) 需要移动时：运行 hdt-classifier-apply --log <classification_details_*.json>")
-        print("配置提示: 复制 configs/*.example.yaml 到根目录生成 global.yaml/classifier.yaml [2]")
-        print("安全提示: 请勿提交真实 API Key；仓库只放 example 配置 [2]")
+        print("配置提示: 默认使用 configs/*.yaml；缺失时会从示例模板自动创建到 configs/")
+        print("安全提示: 请勿提交真实 API Key；仓库只放 example 配置")
         print("=" * 70)
 
     def _get_services_cfg(self) -> Dict[str, Any]:
