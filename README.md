@@ -777,3 +777,13 @@ PYTHONPATH="src;." python -m pytest -q tests      # Windows；Linux/macOS 用 sr
 本项目采用 Mozilla Public License 2.0（MPL-2.0）发布。许可证全文见 [LICENSE](LICENSE)。
 
 MPL-2.0 允许使用、复制、修改、分发和商业使用本项目代码；如果分发了对本项目源文件的修改，则这些修改后的文件需要继续以 MPL-2.0 开源。该协议在鼓励使用和改造的同时，保留 HDT 作为开源基础设施组件的开放属性。
+
+### 下游署名与源码提供
+
+AIH-Infra 原创贡献的版权与来源声明
+
+> Copyright © AIH-Infra contributors · AIH-Infra / humanities-doc-toolkit — https://github.com/AIH-Infra/humanities-doc-toolkit
+
+依据 MPL-2.0 第 3.4 条，下游必须保留受许可源码中已有的版权、来源署名等许可声明的实质内容，纠正已知事实错误的情形除外。对外分发时，须按第 3.1 至 3.3 条向接收者提供受 MPL 覆盖的源码，包括修改后的文件及含有受许可代码的新文件，并说明如何取得许可证。分发可执行文件时，须告知接收者如何及时取得对应的受许可源码。未包含受许可代码的独立文件可采用其他许可。
+
+完整条款见 [LICENSE](LICENSE) 和 [NOTICE](NOTICE)。第三方材料依各自许可执行。
