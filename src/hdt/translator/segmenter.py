@@ -1,4 +1,7 @@
 # -*- coding: utf-8 -*-
+# SPDX-License-Identifier: AGPL-3.0-only
+# Humanities Doc Toolkit (HDT) - Baireinhold / AIH-Infra
+# See NOTICE for section 7 terms on AIH-Infra contributions and LICENSE-MIT for earlier MIT material.
 """文本分类 + 段落合并 + 阈值分批。
 
 分段单位是 **Markdown 段落**，不是物理行：

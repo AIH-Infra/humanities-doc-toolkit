@@ -1,4 +1,7 @@
 # -*- coding: utf-8 -*-
+# SPDX-License-Identifier: AGPL-3.0-only
+# Humanities Doc Toolkit (HDT) - Baireinhold / AIH-Infra
+# See NOTICE for section 7 terms on AIH-Infra contributions and LICENSE-MIT for earlier MIT material.
 """翻译流程稳健性：编号对齐、截断/错位拆批、单段失败、鉴权中止、原文改动后重对齐、逐批落盘、质检、润色。"""
 from __future__ import annotations
 

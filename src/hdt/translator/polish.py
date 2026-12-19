@@ -1,4 +1,7 @@
 # -*- coding: utf-8 -*-
+# SPDX-License-Identifier: AGPL-3.0-only
+# Humanities Doc Toolkit (HDT) - Baireinhold / AIH-Infra
+# See NOTICE for section 7 terms on AIH-Infra contributions and LICENSE-MIT for earlier MIT material.
 """审校润色：对已有译文做二次润色。
 
 - 只处理 translated / review 状态的段落；润色后状态为 polished（"approved" 留给人工确认）；

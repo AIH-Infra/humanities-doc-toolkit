@@ -2,6 +2,10 @@
 
 All notable changes to Humanities Doc Toolkit (HDT) are documented in this file.
 
+## Unreleased
+
+- License HDT as a whole under AGPL-3.0-only. See NOTICE for attribution, origin and network source obligations. Preserve the original MIT notice in LICENSE-MIT.
+
 ## v0.5.0 - 2026-12-10
 
 HDT adds book-length translation workflows, safer batch renaming, a service worker, and PDF text-layer inspection.

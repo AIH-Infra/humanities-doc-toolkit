@@ -1,4 +1,7 @@
 # -*- coding: utf-8 -*-
+# SPDX-License-Identifier: AGPL-3.0-only
+# Humanities Doc Toolkit (HDT) - Baireinhold / AIH-Infra
+# See NOTICE for section 7 terms on AIH-Infra contributions and LICENSE-MIT for earlier MIT material.
 """翻译提示的渲染与回复解析。
 
 输出格式用**编号标记**而不是分隔符：每段以 ``[[S1]]``、``[[S2]]`` 开头。

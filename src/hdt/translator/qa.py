@@ -1,4 +1,7 @@
 # -*- coding: utf-8 -*-
+# SPDX-License-Identifier: AGPL-3.0-only
+# Humanities Doc Toolkit (HDT) - Baireinhold / AIH-Infra
+# See NOTICE for section 7 terms on AIH-Infra contributions and LICENSE-MIT for earlier MIT material.
 """逐段自动质检：发现问题不丢弃译文，而是把段落标为"待审"并写明原因。
 
 检查项（宁可少报，不可乱报）：

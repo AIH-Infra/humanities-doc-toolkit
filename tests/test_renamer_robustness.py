@@ -1,4 +1,7 @@
 # -*- coding: utf-8 -*-
+# SPDX-License-Identifier: AGPL-3.0-only
+# Humanities Doc Toolkit (HDT) - Baireinhold / AIH-Infra
+# See NOTICE for section 7 terms on AIH-Infra contributions and LICENSE-MIT for earlier MIT material.
 """Renamer 稳健性回归测试：字段规范化、文件名清洗、失败不动原文件、熔断、journal 与撤销。
 
 不调用真实 AI：用 monkeypatch 替换 _call_ai_once。

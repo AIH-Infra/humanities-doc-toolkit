@@ -1,4 +1,7 @@
 # -*- coding: utf-8 -*-
+# SPDX-License-Identifier: AGPL-3.0-only
+# Humanities Doc Toolkit (HDT) - Baireinhold / AIH-Infra
+# See NOTICE for section 7 terms on AIH-Infra contributions and LICENSE-MIT for earlier MIT material.
 """文档级互斥锁：同一篇文档同时只允许一个翻译/润色进程写状态文件。
 
 锁文件 ``.<文件名>.translator-state.lock`` 用独占创建（O_EXCL）取得；

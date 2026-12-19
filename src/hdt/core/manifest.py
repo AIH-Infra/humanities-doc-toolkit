@@ -1,4 +1,7 @@
 # -*- coding: utf-8 -*-
+# SPDX-License-Identifier: AGPL-3.0-only
+# Humanities Doc Toolkit (HDT) - Baireinhold / AIH-Infra
+# See NOTICE for section 7 terms on AIH-Infra contributions and LICENSE-MIT for earlier MIT material.
 """运行清单（manifest）：一次任务用了什么版本、什么配置、什么模型、处理了哪些文件、消耗多少。
 
 目的是**可复现与可追责**：同一份清单能回答"这份译文是哪个版本、哪个模型、哪套提示词产出的"。

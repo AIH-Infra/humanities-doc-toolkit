@@ -1,9 +1,36 @@
-下游署名与源码提供
+Humanities Doc Toolkit (HDT)
+Copyright (c) 2025 Baireinhold
+Copyright (c) AIH-Infra contributors, for their respective contributions
+https://github.com/AIH-Infra/humanities-doc-toolkit
 
-AIH-Infra 原创贡献的版权与来源声明
+GNU AGPL version 3 only (see LICENSE)
 
-> Copyright © AIH-Infra contributors · AIH-Infra / humanities-doc-toolkit — https://github.com/AIH-Infra/humanities-doc-toolkit
+Additional terms under section 7(b), (c) and (d)
 
-依据 MPL-2.0 第 3.4 条，下游必须保留受许可源码中已有的版权、来源署名等许可声明的实质内容，纠正已知事实错误的情形除外。对外分发时，须按第 3.1 至 3.3 条向接收者提供受 MPL 覆盖的源码，包括修改后的文件及含有受许可代码的新文件，并说明如何取得许可证。分发可执行文件时，须告知接收者如何及时取得对应的受许可源码。未包含受许可代码的独立文件可采用其他许可。
+These terms apply to contributions for which AIH-Infra has authority to
+impose them, as identified by the references to this NOTICE in the source.
 
-第三方材料依各自许可执行。
+Preserve the following reasonable attribution in the covered material or
+in the Appropriate Legal Notices displayed by works containing it:
+
+    Humanities Doc Toolkit (HDT) — Baireinhold / AIH-Infra
+
+Do not misrepresent the origin of this material. Mark modified versions
+in a reasonable way as different from the original. Do not use the names
+of the licensors or authors to imply endorsement without permission.
+
+Source availability
+
+When conveying covered works, comply with sections 4–6 of the AGPL,
+including notices of changes and dates for modified works. Under section
+13, if you modify the Program and your version supports remote interaction
+over a computer network, prominently offer all users interacting with it
+remotely an opportunity to obtain the Corresponding Source of that version
+from a network server free of charge. Include the applicable build and
+installation scripts. A link to an upstream version lacking your changes
+does not provide the Corresponding Source of your modified version.
+
+Earlier material from Baireinhold/humanities-doc-toolkit (e96ac78d)
+retains its MIT license, reproduced in LICENSE-MIT. Third-party material
+remains subject to its own terms. Previously granted licenses continue
+to apply to the versions received under them.

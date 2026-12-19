@@ -1,4 +1,7 @@
 # -*- coding: utf-8 -*-
+# SPDX-License-Identifier: AGPL-3.0-only
+# Humanities Doc Toolkit (HDT) - Baireinhold / AIH-Infra
+# See NOTICE for section 7 terms on AIH-Infra contributions and LICENSE-MIT for earlier MIT material.
 """服务版入口：``hdt-worker``。由 AIH-Infra 文献处理服务网关在任务工作区里拉起，一次跑一个任务。
 
     hdt-worker --job job.json --job-dir <任务目录> --workspace <任务工作区> \

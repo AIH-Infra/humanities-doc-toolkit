@@ -1,4 +1,7 @@
 # -*- coding: utf-8 -*-
+# SPDX-License-Identifier: AGPL-3.0-only
+# Humanities Doc Toolkit (HDT) - Baireinhold / AIH-Infra
+# See NOTICE for section 7 terms on AIH-Infra contributions and LICENSE-MIT for earlier MIT material.
 """TranslatorEngine — 统一入口。
 
 每个动作都按**当前原文**重新分段，并用 ``state.resync`` 把状态对齐到当前段落：

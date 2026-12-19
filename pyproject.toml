@@ -8,7 +8,7 @@ version = "0.5.0"
 description = "Humanities Doc Toolkit: AIH-Infra foundational CLI toolkit for humanities research workflows"
 readme = "README.md"
 requires-python = ">=3.10"
-license = {text = "MPL-2.0"}
+license = {text = "AGPL-3.0-only"}
 authors = [{name = "Baireinhold"}]
 dependencies = [
   "pyyaml",
@@ -57,6 +57,7 @@ hdt-pdf-quality = "hdt.pdf_quality.cli:main"
 hdt-worker = "hdt.core.worker:main"
 
 [tool.setuptools]
+license-files = ["LICENSE", "LICENSE-MIT", "NOTICE"]
 package-dir = {"" = "src"}
 
 [tool.setuptools.packages.find]

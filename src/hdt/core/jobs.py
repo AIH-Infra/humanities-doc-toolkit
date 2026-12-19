@@ -1,4 +1,7 @@
 # -*- coding: utf-8 -*-
+# SPDX-License-Identifier: AGPL-3.0-only
+# Humanities Doc Toolkit (HDT) - Baireinhold / AIH-Infra
+# See NOTICE for section 7 terms on AIH-Infra contributions and LICENSE-MIT for earlier MIT material.
 """统一任务入口：``run_job(spec, edition=..., ...)``。
 
 个人版的命令行和服务版的 worker 最终都落到同一组引擎上；这里负责：

@@ -1,4 +1,7 @@
 # -*- coding: utf-8 -*-
+# SPDX-License-Identifier: AGPL-3.0-only
+# Humanities Doc Toolkit (HDT) - Baireinhold / AIH-Infra
+# See NOTICE for section 7 terms on AIH-Infra contributions and LICENSE-MIT for earlier MIT material.
 """ScholarMD 迁移管线，兼容 PDF (Marker) 和 Doc (pandoc decompile) 两种来源。
 
 PDF 路径: Pass1(剥离PDF标记) → Pass3(编辑注释) → Pass2(跨页拼接) → Pass4(脚注重建) → 压缩 → Pass5(标题) → Pass6(front matter)
